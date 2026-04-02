@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Users,
   DollarSign,
@@ -8,6 +8,7 @@ import {
   AlertTriangle,
   BarChart3,
   FileText,
+  Loader2,
 } from "lucide-react";
 import StatCard from "@/components/dashboard/StatCard";
 import SubAccountRow from "@/components/dashboard/SubAccountRow";
@@ -20,6 +21,7 @@ import {
   getDemoRevenueHistory,
   getDemoContactGrowth,
 } from "@/lib/demo-data";
+import type { AgencyOverview } from "@/types/ghl";
 
 function formatCurrency(value: number): string {
   if (value >= 1000000) return `$${(value / 1000000).toFixed(1)}M`;
@@ -28,13 +30,33 @@ function formatCurrency(value: number): string {
 }
 
 export default function DashboardPage() {
-  const overview = getDemoOverview();
+  const [overview, setOverview] = useState<AgencyOverview>(getDemoOverview());
   const revenueHistory = getDemoRevenueHistory();
   const contactGrowth = getDemoContactGrowth();
   const [sortBy, setSortBy] = useState<"health" | "revenue" | "contacts">(
     "health"
   );
   const [filterStatus, setFilterStatus] = useState<string>("all");
+  const [isDemo, setIsDemo] = useState(true);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function loadData() {
+      try {
+        const res = await fetch("/api/ghl/overview");
+        if (res.ok) {
+          const data = await res.json();
+          setOverview(data);
+          setIsDemo(false);
+        }
+      } catch {
+        // Stay in demo mode
+      } finally {
+        setLoading(false);
+      }
+    }
+    loadData();
+  }, []);
 
   const sorted = [...overview.subAccounts].sort((a, b) => {
     if (sortBy === "health") return b.healthScore - a.healthScore;
@@ -64,6 +86,7 @@ export default function DashboardPage() {
             </div>
           </div>
           <div className="flex items-center gap-3">
+            {loading && <Loader2 size={16} className="text-gray-500 animate-spin" />}
             <button className="px-4 py-2 bg-gray-800 hover:bg-gray-700 rounded-lg text-sm transition-colors flex items-center gap-2">
               <FileText size={14} />
               Generate Reports
@@ -76,15 +99,34 @@ export default function DashboardPage() {
       </header>
 
       <main className="max-w-7xl mx-auto px-6 py-6 space-y-6">
-        {/* Demo Banner */}
-        <div className="bg-blue-500/10 border border-blue-500/20 rounded-xl px-5 py-3 flex items-center justify-between">
-          <p className="text-blue-400 text-sm">
-            Demo mode — Connect your GoHighLevel account to see real data
-          </p>
-          <button className="px-4 py-1.5 bg-blue-600 hover:bg-blue-500 rounded-lg text-sm font-medium transition-colors">
-            Connect GHL
-          </button>
-        </div>
+        {/* Demo/Auth Banner */}
+        {isDemo && (
+          <div className="bg-blue-500/10 border border-blue-500/20 rounded-xl px-5 py-3 flex items-center justify-between">
+            <p className="text-blue-400 text-sm">
+              Demo mode — Connect your GoHighLevel account to see real data
+            </p>
+            <a
+              href="/api/auth/ghl"
+              className="px-4 py-1.5 bg-blue-600 hover:bg-blue-500 rounded-lg text-sm font-medium transition-colors"
+            >
+              Connect GHL
+            </a>
+          </div>
+        )}
+
+        {!isDemo && (
+          <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-xl px-5 py-3 flex items-center justify-between">
+            <p className="text-emerald-400 text-sm">
+              Connected — Showing live data from your GoHighLevel account
+            </p>
+            <a
+              href="/api/auth/ghl/disconnect"
+              className="px-4 py-1.5 bg-gray-800 hover:bg-gray-700 rounded-lg text-sm font-medium transition-colors text-gray-300"
+            >
+              Disconnect
+            </a>
+          </div>
+        )}
 
         {/* Top Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">

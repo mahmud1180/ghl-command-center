@@ -160,9 +160,12 @@ export default function LandingPage() {
             >
               Demo
             </Link>
-            <button className="px-4 py-2 bg-blue-600 hover:bg-blue-500 rounded-lg text-sm font-medium transition-colors">
+            <a
+              href="/api/auth/ghl"
+              className="px-4 py-2 bg-blue-600 hover:bg-blue-500 rounded-lg text-sm font-medium transition-colors"
+            >
               Get Started
-            </button>
+            </a>
           </div>
         </div>
       </nav>
@@ -194,9 +197,12 @@ export default function LandingPage() {
               View Live Demo
               <ArrowRight size={16} />
             </Link>
-            <button className="px-6 py-3 bg-gray-800 hover:bg-gray-700 rounded-xl text-sm font-medium transition-colors border border-gray-700">
+            <a
+              href="/api/auth/ghl"
+              className="px-6 py-3 bg-gray-800 hover:bg-gray-700 rounded-xl text-sm font-medium transition-colors border border-gray-700"
+            >
               Start 14-Day Free Trial
-            </button>
+            </a>
           </div>
           <p className="text-xs text-gray-600 mt-4">
             No credit card required. Connects in 2 minutes via OAuth.
@@ -355,15 +361,16 @@ export default function LandingPage() {
                   </li>
                 ))}
               </ul>
-              <button
-                className={`w-full mt-6 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+              <a
+                href="/api/auth/ghl"
+                className={`block w-full mt-6 py-2.5 rounded-lg text-sm font-medium transition-colors text-center ${
                   plan.popular
                     ? "bg-blue-600 hover:bg-blue-500 text-white"
                     : "bg-gray-800 hover:bg-gray-700 text-gray-300"
                 }`}
               >
                 {plan.cta}
-              </button>
+              </a>
             </div>
           ))}
         </div>
